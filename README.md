@@ -1,8 +1,8 @@
-# Prototypical Networks for Few-shot Learning
+# 用于少样本学习的原型网络
 
-Code for the NIPS 2017 paper [Prototypical Networks for Few-shot Learning](http://papers.nips.cc/paper/6996-prototypical-networks-for-few-shot-learning.pdf).
+本仓库是 NIPS 2017 论文 [Prototypical Networks for Few-shot Learning](http://papers.nips.cc/paper/6996-prototypical-networks-for-few-shot-learning.pdf) 的代码实现。
 
-If you use this code, please cite our paper:
+如果使用本代码，请引用原论文：
 
 ```
 @inproceedings{snell2017prototypical,
@@ -11,39 +11,36 @@ If you use this code, please cite our paper:
   booktitle={Advances in Neural Information Processing Systems},
   year={2017}
  }
- ```
+```
 
-## Training a prototypical network
+## 训练原型网络
 
-### Install dependencies
+### 安装依赖
 
-* This code has been tested on Ubuntu 16.04 with Python 3.6 and PyTorch 0.4.
-* Install [PyTorch and torchvision](http://pytorch.org/).
-* Install [torchnet](https://github.com/pytorch/tnt) by running `pip install git+https://github.com/pytorch/tnt.git@master`.
-* Install the protonets package by running `python setup.py install` or `python setup.py develop`.
+- 原始代码已在 Ubuntu 16.04、Python 3.6 和 PyTorch 0.4 环境中测试。
+- 安装 [PyTorch 和 torchvision](http://pytorch.org/)。
+- 运行 `pip install git+https://github.com/pytorch/tnt.git@master` 安装 [torchnet](https://github.com/pytorch/tnt)。
+- 运行 `python setup.py install` 或 `python setup.py develop` 安装 `protonets` 包。
 
-### Set up the Omniglot dataset
+### 准备 Omniglot 数据集
 
-* Run `sh download_omniglot.sh`.
+- 运行 `sh download_omniglot.sh`。
 
-### Train the model
+### 训练模型
 
-* Run `python scripts/train/few_shot/run_train.py`. This will run training and place the results into `results`.
-  * You can specify a different output directory by passing in the option `--log.exp_dir EXP_DIR`, where `EXP_DIR` is your desired output directory.
-  * If you are running on a GPU you can pass in the option `--data.cuda`.
-  * Use `--train.seed SEED` to run an independent, reproducible training seed.
-* Re-run in trainval mode `python scripts/train/few_shot/run_trainval.py`. This will save your model into `results/trainval` by default.
+- 运行 `python scripts/train/few_shot/run_train.py`，训练结果默认保存到 `results`。
+  - 可通过 `--log.exp_dir EXP_DIR` 指定其他输出目录。
+  - 使用 GPU 时可传入 `--data.cuda`。
+  - 使用 `--train.seed SEED` 设置独立且可复现的训练随机种子。
+- 运行 `python scripts/train/few_shot/run_trainval.py` 可以 `trainval` 模式重新训练，模型默认保存到 `results/trainval`。
 
-### Evaluate
+### 评估模型
 
-* Run evaluation as: `python scripts/predict/few_shot/run_eval.py --model.model_path results/trainval/best_model.pt`.
+- 运行 `python scripts/predict/few_shot/run_eval.py --model.model_path results/trainval/best_model.pt`。
 
-### Run the validation-only selective augmentation feasibility study
+### 运行选择性增强实验
 
-After training the frozen 5-way 1-shot baseline, compare the baseline, full
-augmentation, random 30% augmentation, and uncertainty-guided 30%
-augmentation on the same validation episodes without updating model
-parameters:
+在训练并冻结 5-way 1-shot 基线模型后，可在相同 Episode 上比较基线、全量增强、随机选择增强和不确定性引导增强，整个过程不更新模型参数：
 
 ```bash
 python scripts/predict/few_shot/run_feasibility.py \
@@ -61,12 +58,6 @@ python scripts/predict/few_shot/run_feasibility.py \
   --selection.metric entropy
 ```
 
-Results are written to `results/uncertainty_5way_1shot/feasibility/` as the
-resolved configuration, one JSON record per episode, and an aggregate summary.
-The feasibility entry point intentionally rejects the test split so that method
-choices are made using validation data only.
+结果默认保存在 `results/uncertainty_5way_1shot/feasibility/`，包括完整配置、每个 Episode 的 JSON 记录和汇总结果。`--data.split val` 用于验证集实验；只有在方法与超参数完全冻结后，才应使用 `--data.split test` 进行正式测试。
 
-The selected validation configuration uses four deterministic one-pixel
-translations and augments the 20% highest-entropy queries. Validation ablations
-showed that rotation and scaling substantially degraded this frozen model,
-while selection ratios above 20% produced no meaningful additional accuracy.
+最终冻结的配置对预测熵最高的 20% 查询样本执行四个确定性的 1 像素方向平移，再对原始视图与增强视图的预测概率取平均。验证集消融实验表明，旋转和缩放会明显损害冻结模型的性能，而选择比例高于 20% 后不再带来有意义的额外收益。
