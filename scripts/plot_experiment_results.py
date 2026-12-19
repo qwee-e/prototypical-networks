@@ -40,7 +40,8 @@ METHOD_LABELS = {
 
 mpl.rcParams.update({
     "font.family": "sans-serif",
-    "font.sans-serif": ["Hiragino Sans GB", "Arial Unicode MS", "DejaVu Sans"],
+    "font.sans-serif": ["Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+                        "Arial Unicode MS", "DejaVu Sans"],
     "axes.unicode_minus": False,
     "svg.fonttype": "none",
     "pdf.fonttype": 42,

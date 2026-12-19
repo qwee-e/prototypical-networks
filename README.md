@@ -1,10 +1,8 @@
-# 用于少样本学习的原型网络
+# ProtoNet 与选择性测试时增强
 
 本项目基于 [Prototypical Networks for Few-shot Learning](http://papers.nips.cc/paper/6996-prototypical-networks-for-few-shot-learning.pdf)，实现了基于预测熵的选择性测试时增强，支持 Omniglot 5-way 和 20-way 少样本分类评估。
 
-联合评估会预先计算并共享全部增强结果。输出的计算倍率表示各策略独立执行时的理论查询视图数，实际耗时需单独测量。
-
-准备好本地 Omniglot 数据、训练日志、验证集消融结果及多种子测试结果后，运行 `python scripts/plot_experiment_results.py` 生成图表。脚本从 `results/` 下的实验目录读取记录，输出至 `results/experiment_figures/`。
+每个 Episode 中，模型按预测熵选出前 20% 的查询图像。对这些图像，模型将原图与上下左右各平移 1 像素后的四张图分别分类，再取类别概率的平均值。其余图像保留原始预测。
 
 如果使用本代码，请引用原论文：
 
@@ -64,4 +62,17 @@ python scripts/predict/few_shot/run_feasibility.py \
 
 结果默认保存在 `results/uncertainty_5way_1shot/feasibility/`，包括完整配置、每个 Episode 的 JSON 记录和汇总结果。`--data.split val` 用于验证集实验；只有在方法与超参数完全冻结后，才应使用 `--data.split test` 进行正式测试。
 
-最终冻结的配置对预测熵最高的 20% 查询样本执行四个确定性的 1 像素方向平移，再对原始视图与增强视图的预测概率取平均。验证集消融实验表明，旋转和缩放会明显损害冻结模型的性能，而选择比例高于 20% 后不再带来有意义的额外收益。
+## Omniglot 测试结果
+
+下表为三个训练种子的平均准确率，每个模型在每种任务上评估 1000 个 Episode。
+
+| 任务 | ProtoNet | 随机增强 20% | 预测熵增强 20% | 全量增强 |
+| --- | ---: | ---: | ---: | ---: |
+| 5-way 1-shot | 94.911% | 94.950% | 95.149% | 95.156% |
+| 20-way 1-shot | 84.900% | 85.034% | 85.428% | 85.577% |
+
+按需增强平均每个查询处理 1.8 个视图，全量增强处理 5 个。评估脚本为四种方法共享预先计算的结果，因此联合运行时间不能用于比较单个方法的速度。
+
+## 绘图
+
+准备好 Omniglot 数据及 `results/` 下的训练日志、消融实验和多种子测试记录后，运行 `python scripts/plot_experiment_results.py`。图表保存在 `results/experiment_figures/`。
