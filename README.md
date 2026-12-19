@@ -1,6 +1,10 @@
 # 用于少样本学习的原型网络
 
-本仓库是 NIPS 2017 论文 [Prototypical Networks for Few-shot Learning](http://papers.nips.cc/paper/6996-prototypical-networks-for-few-shot-learning.pdf) 的代码实现。
+本项目基于 [Prototypical Networks for Few-shot Learning](http://papers.nips.cc/paper/6996-prototypical-networks-for-few-shot-learning.pdf)，实现了基于预测熵的选择性测试时增强，支持 Omniglot 5-way 和 20-way 少样本分类评估。
+
+联合评估会预先计算并共享全部增强结果。输出的计算倍率表示各策略独立执行时的理论查询视图数，实际耗时需单独测量。
+
+准备好本地 Omniglot 数据、训练日志、验证集消融结果及多种子测试结果后，运行 `python scripts/plot_experiment_results.py` 生成图表。脚本从 `results/` 下的实验目录读取记录，输出至 `results/experiment_figures/`。
 
 如果使用本代码，请引用原论文：
 

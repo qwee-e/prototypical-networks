@@ -2,6 +2,9 @@
 *.swp
 *.egg-info/
 results/
+/paper/
+.DS_Store
+.nature_figure_backend.json
 data/*/data
 dist
 build

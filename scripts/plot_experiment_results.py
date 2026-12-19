@@ -2,7 +2,6 @@ import csv
 import json
 import math
 import os
-import sys
 from pathlib import Path
 
 import matplotlib as mpl
@@ -14,15 +13,10 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "paper_figures"
+OUT = ROOT / "results" / "experiment_figures"
 SOURCE = OUT / "source_data"
 OUT.mkdir(parents=True, exist_ok=True)
 SOURCE.mkdir(parents=True, exist_ok=True)
-
-audit_dir = Path.home() / ".codex" / "skills" / "nature-figure" / "scripts"
-sys.path.insert(0, str(audit_dir))
-from audit_panel_alignment import require_matplotlib_panel_alignment
-
 
 COLORS = {
     "baseline": "#7A8491",
@@ -84,20 +78,7 @@ def panel_label(ax, label):
     )
 
 
-def export(fig, name, row_groups=None, column_groups=None, exclude_axes=None):
-    fig.canvas.draw()
-    require_matplotlib_panel_alignment(
-        fig,
-        json_out=str(OUT / f"{name}.alignment.json"),
-        overlay_svg=str(OUT / f"{name}.alignment.svg"),
-        tolerance_pt=1.5,
-        gutter_tolerance_pt=1.5,
-        require_panel_labels=False,
-        row_groups=row_groups,
-        column_groups=column_groups,
-        exclude_axes=exclude_axes or [],
-        strict=True,
-    )
+def export(fig, name):
     fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight")
     fig.savefig(OUT / f"{name}.svg", bbox_inches="tight")
     fig.savefig(OUT / f"{name}.png", dpi=600, bbox_inches="tight")
@@ -398,11 +379,7 @@ def figure_compute_tradeoff():
 
 def figure_uncertainty_diagnostic():
     seeds = [1234, 2024, 3407]
-    paths = [
-        "results/uncertainty_5way_1shot/ratio_20/summary.json",
-        "results/multiseed_5way_1shot/seed_2024/validation/summary.json",
-        "results/multiseed_5way_1shot/seed_3407/validation/summary.json",
-    ]
+    paths = [f"results/final_test_5way_1shot/seed_{seed}/summary.json" for seed in seeds]
     selected, unselected = [], []
     for path in paths:
         d = read_json(path)["diagnostics"]
@@ -434,7 +411,7 @@ def main():
     figure_final_performance()
     figure_compute_tradeoff()
     figure_uncertainty_diagnostic()
-    print(f"已生成论文图片：{OUT}")
+    print(f"已生成实验图表：{OUT}")
 
 
 if __name__ == "__main__":
